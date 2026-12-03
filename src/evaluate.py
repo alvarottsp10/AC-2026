@@ -4,14 +4,16 @@ import pandas as pd
 from scipy.stats import spearmanr
 from sklearn.metrics import f1_score, mean_absolute_error, precision_score, recall_score, roc_auc_score
 
-from .data import ROOT, load_dev
-from .features import build_dataset, training_years
+from . import config
+from .data import ROOT, load_dev, season_start
+from .features import build_dataset, team_results, training_years
 from .models import COACH_MODELS, POINTS_MODELS, expected_changes, pick_changes
 from .ranking import conference_ranking
 
 warnings.filterwarnings("ignore")
 
-TEST_YEARS = [2000, 2001, 2002, 2003, 2005, 2006, 2007, 2008, 2009]
+PERIODS = {"selection": config.SELECTION_YEARS, "holdout": config.HOLDOUT_YEARS}
+ROSTER_RULES = [("all", 0), ("gp", 10), ("gp", 20), ("gp", 30), ("gp", 41), ("prior", 0), ("gp_or_prior", 10)]
 
 
 def walk_forward(data, years, predict):
@@ -41,10 +43,10 @@ def ranking_scores(season):
     return scores
 
 
-def coach_scores(season):
+def coach_scores(season, target):
     chosen = season.groupby("year", group_keys=False).apply(
         lambda year: pick_changes(year["prediction"], year["how_many"].iloc[0]))
-    truth = season["coach_change"]
+    truth = season[target]
     return pd.Series({
         "auc": roc_auc_score(truth, season["prediction"]),
         "precision": precision_score(truth, chosen),
@@ -55,19 +57,43 @@ def coach_scores(season):
     })
 
 
-def evaluate_ranking(teams):
+def evaluate_ranking(teams, years):
     return pd.DataFrame({
-        name: ranking_scores(walk_forward(teams, TEST_YEARS, predict))
+        name: ranking_scores(walk_forward(teams, years, predict))
         for name, predict in POINTS_MODELS.items()
     }).T
 
 
-def evaluate_coaches(teams):
-    how_many = {year: expected_changes(teams[teams["year"] < year], 30) for year in TEST_YEARS}
+def evaluate_coaches(teams, years, target):
+    how_many = {year: expected_changes(teams[teams["year"] < year], (teams["year"] == year).sum(), target)
+                for year in years}
     results = {}
     for name, predict in COACH_MODELS.items():
-        season = walk_forward(teams, TEST_YEARS, predict)
-        results[name] = coach_scores(season.assign(how_many=season["year"].map(how_many)))
+        if name.startswith("off_first") and target == "coach_change_mid":
+            continue
+        season = walk_forward(teams, years, lambda train, test: predict(train, test, target))
+        results[name] = coach_scores(season.assign(how_many=season["year"].map(how_many)), target)
+    return pd.DataFrame(results).T
+
+
+def roster_check(dev):
+    years = training_years(dev, first=1995)
+    results = {}
+    for rule, min_gp in ROSTER_RULES:
+        size = pd.concat([
+            season_start(dev, year, rule=rule, min_gp=min_gp)["Scoring"].drop_duplicates("playerID")
+            .groupby("tmID").size().rename("size").reset_index().assign(year=year)
+            for year in years])
+        outcome = pd.concat([team_results(dev, year).assign(year=year) for year in years])
+        both = outcome.merge(size, on=["year", "tmID"])
+        teams = build_dataset(dev, training_years(dev), rule=rule, min_gp=min_gp)
+        scores = ranking_scores(walk_forward(teams, config.SELECTION_YEARS, POINTS_MODELS["final (ridge + last_season)"]))
+        results[f"{rule}_{min_gp}"] = pd.Series({
+            "roster_size": both["size"].mean(),
+            "corr_pts_pct": both["size"].corr(both["pts_pct"]),
+            "corr_pts_pct_2005_on": both[both["year"] >= 2005]["size"].corr(both[both["year"] >= 2005]["pts_pct"]),
+            **{f"selection_{k}": v for k, v in scores.items()},
+        })
     return pd.DataFrame(results).T
 
 
@@ -77,13 +103,21 @@ def main():
     output = ROOT / "outputs"
     output.mkdir(exist_ok=True)
 
-    for title, evaluate, file in [
-        ("(a) Ranking por conferência", evaluate_ranking, "validation_ranking.csv"),
-        ("(b) Mudança de treinador durante a época", evaluate_coaches, "validation_coaches.csv"),
-    ]:
-        results = evaluate(teams)
-        results.to_csv(output / file)
-        print(f"\n{title}\n{results.round(3).to_string()}")
+    print(f"Alvo (b) por omissao: {config.COACH_TARGET}; plantel: {config.ROSTER_RULE}")
+    for period, years in PERIODS.items():
+        results = evaluate_ranking(teams, years)
+        results.to_csv(output / f"validation_ranking_{period}.csv")
+        print(f"\n(a) Ranking por conferência - {period} {years}\n{results.round(3).to_string()}")
+
+    for period, years in PERIODS.items():
+        results = pd.concat({target: evaluate_coaches(teams, years, target) for target in config.COACH_TARGETS},
+                            names=["target", "model"])
+        results.to_csv(output / f"validation_coaches_{period}.csv")
+        print(f"\n(b) Mudança de treinador - {period} {years}\n{results.round(3).to_string()}")
+
+    check = roster_check(dev)
+    check.to_csv(output / "roster_check.csv")
+    print(f"\nDefinição do plantel inicial (anos de seleção)\n{check.round(3).to_string()}")
 
 
 if __name__ == "__main__":

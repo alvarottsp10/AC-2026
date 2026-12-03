@@ -1,6 +1,7 @@
 import pandas as pd
 
 
+# Desempate da classificação real: W. A NHL usa ROW (vitórias sem shootout) desde 2005, que os dados não têm.
 def conference_ranking(teams, points="Pts", tiebreak=()):
     order_by = [points, *tiebreak]
     ranked = []
