@@ -79,8 +79,13 @@ Em `predict`, as equipas com mudança off aparecem com `known = 1`; as restantes
 - **Nomes dos jogadores:** são lidos do Master completo só para mostrar no slide; não entram no modelo.
 - **Equipa do jogador:** a do `Scoring` de teste, que assumimos ser a de início de época (igual à pergunta 2 da Person A).
 
-### Perguntas em aberto para o professor
+### Decisões tomadas (sem resposta do professor)
 
-1. Em (c), os guarda-redes também contam como "jogadores"? Assumimos que sim (estão no `Scoring` de teste com `pos = G`).
-2. Em (c), a avaliação é feita sobre todos os jogadores do `Scoring` de teste ou só sobre os dos Flyers?
-3. Que métrica será usada para avaliar (c) (MAE, RMSE, outra)? Escolhemos o modelo pelo MAE.
+Não foi possível confirmar com o professor. As decisões seguem o enunciado ("prever no dia antes do 1.º jogo da época") e o que a Person A implementou:
+
+| Dúvida | Decisão | Porquê |
+|---|---|---|
+| (a) um ranking ou um por conferência? | Um ranking por conferência, com os vencedores de divisão à frente | Clarificação do professor; o teste tem `confID` e `divID` |
+| (b) troca a meio da época, no defeso ou ambas? | **Resposta oficial: trocas durante a época** (`coach_change`, alvo por omissão em `config.COACH_TARGET`). As trocas de defeso aparecem à parte como informação já conhecida (`known = 1`) | O enunciado pergunta que equipas *vão* mudar. No dia antes do 1.º jogo, o `Coaches` de teste já mostra o treinador de abertura, logo as trocas de defeso já aconteceram e não são uma previsão |
+| (c) que jogadores? | Todos os do `Scoring` de teste (979), **incluindo guarda-redes**; no slide só os dos Flyers | O enunciado pede o PIM de *cada* jogador; os guarda-redes estão no `Scoring` com `pos = G`; o professor pediu só os Flyers no slide |
+| (c) que métrica? | **MAE** para escolher o modelo; RMSE, MAE em log(1+PIM) e Spearman também reportados | O PIM é muito assimétrico; o MAE não é dominado pelos poucos jogadores com 200+ PIM e lê-se em minutos |

@@ -68,13 +68,26 @@ Holdout (2007–2009):
 ## Slide 21 — Conclusões
 - O desenho "histórico + início de época" garante que treino, validação e teste usam a mesma informação e o mesmo código, sem leakage.
 - (a) O ranking da época anterior já explica boa parte do seguinte; o modelo melhora-o pouco e de forma pouco robusta no holdout.
-- (b) Trocas a meio da época são quase imprevisíveis; o ganho em "qualquer troca" vem das trocas de defeso, já visíveis no treinador de abertura.
+- (b) A resposta são as trocas durante a época (as de defeso já são conhecidas no dia antes do 1.º jogo); são quase imprevisíveis e o melhor modelo é o baseline "piores equipas".
 - (c) O PIM é um traço estável do jogador; o modelo final melhora claramente o baseline (15,373 contra 17,109 de MAE no holdout).
 
 ## Slide 22 — Limitações e trabalho futuro
 - Avaliação com poucas épocas de holdout (3), por isso as métricas de (a) e (b) são ruidosas.
 - O teste revela quem joga durante a época (plantel completo), o que ajuda (a) e (c); ver `docs/data_contract.md`.
-- Trabalho futuro: prever primeiro os jogos de cada jogador (lesões, idade) e usá-los em (c); usar dados de pré-época (trocas, contratos); desempate com ROW se houver dados; confirmar com o professor as definições em aberto.
+- Trabalho futuro: prever primeiro os jogos de cada jogador (lesões, idade) e usá-los em (c); usar dados de pré-época (trocas, contratos); desempate com ROW se houver dados.
+
+## Slide 23 — Previsões para a época de teste (2010)
+Slide pedido pelo professor, com as três perguntas. Previsões feitas com a informação do dia antes do 1.º jogo.
+
+**(a) Ranking por conferência** (posição, equipa, pontos previstos; vencedores de divisão nos 3 primeiros lugares)
+- Este: 1 WAS (112) · 2 BUF (101) · 3 PIT (98) · 4 NJD (94) · 5 BOS (92) · 6 NYR (90) · 7 OTT (90) · 8 PHI (89) · 9 MTL (88) · 10 CAR (85) · 11 FLO (84) · 12 TBL (84) · 13 ATL (83) · 14 NYI (77) · 15 TOR (75)
+- Oeste: 1 SJS (104) · 2 CHI (101) · 3 VAN (100) · 4 DET (100) · 5 LAK (97) · 6 PHO (96) · 7 NAS (93) · 8 CAL (93) · 9 AND (92) · 10 COL (90) · 11 STL (90) · 12 MIN (86) · 13 DAL (86) · 14 CBS (85) · 15 EDM (69)
+
+**(b) Equipas que vão trocar de treinador durante a época:** Edmonton Oilers (EDM), Columbus Blue Jackets (CBS), Toronto Maple Leafs (TOR), Florida Panthers (FLO), New York Islanders (NYI)
+- Já trocaram no defeso (treinador de abertura novo, conhecido no teste): EDM, CBS, TBL, ATL, NJD, PHO
+
+**(c) PIM previsto — jogadores que começam a época nos Philadelphia Flyers**
+- Carcillo 199 · Hartnell 117 · Shelley 97 · Walker 77 · Pronger 70 · O'Donnell 65 · Richards 60 · Coburn 60 · Briere 49 · Carter 49 · Meszaros 45 · Zherdev 44 · Powe 43 · Timonen 38 · Van Riemsdyk 33 · Giroux 26 · Carle 23 · Bartulis 21 · Betts 19 · Leino 13 · Nodl 10 · Wellwood 4 · Rinaldo 4 · Boucher 3 · Holmstrom 2 · Leighton 2 · Gustafsson 1 · Bobrovsky 0
 
 ---
 
@@ -161,17 +174,26 @@ Conferência Oeste:
 
 ## Anexo A4 — Previsões para 2010: (b) mudança de treinador
 
-| Equipa | Treinador de abertura | Já conhecida no defeso | Score do modelo |
+Resposta: as 5 equipas com maior score de troca durante a época (k = média histórica de trocas a meio da época). O score é "1 − % de pontos da época anterior", não uma probabilidade calibrada.
+
+| Equipa | Treinador de abertura | Treinador novo no defeso | Score |
 |---|---|---|---|
 | Edmonton Oilers (EDM) | renneto01c | sim | 0,622 |
 | Columbus Blue Jackets (CBS) | arniesc01c | sim | 0,518 |
-| Tampa Bay Lightning (TBL) | bouchgu01c | sim | 0,512 |
-| Atlanta Thrashers (ATL) | ramsacr01c | sim | 0,494 |
-| New Jersey Devils (NJD) | maclejo01c | sim | 0,372 |
-| Phoenix Coyotes (PHO) | tippeda01c | sim | 0,348 |
 | Toronto Maple Leafs (TOR) | wilsoro02c | não | 0,549 |
 | Florida Panthers (FLO) | deboepe01c | não | 0,530 |
 | New York Islanders (NYI) | gordosc01c | não | 0,518 |
+
+Informação já conhecida no dia antes do 1.º jogo (treinador de abertura diferente do da época anterior):
+
+| Equipa | Treinador de abertura |
+|---|---|
+| Edmonton Oilers (EDM) | renneto01c |
+| Columbus Blue Jackets (CBS) | arniesc01c |
+| Tampa Bay Lightning (TBL) | bouchgu01c |
+| Atlanta Thrashers (ATL) | ramsacr01c |
+| New Jersey Devils (NJD) | maclejo01c |
+| Phoenix Coyotes (PHO) | tippeda01c |
 
 ## Anexo A5 — Previsões para 2010: (c) PIM dos Philadelphia Flyers
 
@@ -197,4 +219,4 @@ Figura: `outputs/figures/c_previsoes_PHI.png`. Ficheiro completo (979 jogadores)
 ## Anexo A6 — Contrato de dados
 - Teste (2010): Teams, Coaches (treinador de abertura), Scoring (um registo por jogador que joga, sem estatísticas), Goalies, Master (só jogadores novos). Detalhe em `docs/data_contract.md`.
 - Do Master só se usam `playerID, coachID, birthYear, height, weight, shootCatch, pos, firstNHL`.
-- Perguntas em aberto ao professor: alvo exato de (b), tratamento de guarda-redes e métrica de (c).
+- Decisões sem resposta do professor: (b) = trocas durante a época; (c) = todos os jogadores do teste, incluindo guarda-redes, avaliado com MAE. Justificação em `docs/data_contract.md`.
