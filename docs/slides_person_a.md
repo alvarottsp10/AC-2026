@@ -39,6 +39,7 @@ Limite do relatório: 40 slides, IF = 1 por aluno.
 - Prever o ranking final por conferência (1 a 15), com vencedores de divisão à frente.
 - Alvo de modelação: % de pontos (`Pts / 2G`); depois aplica-se a regra de ranking.
 - Métricas: Spearman por conferência, erro médio de posição, acertos nos 8 do playoff, erro de pts_pct.
+- Ranking real com os desempates oficiais da NHL: pontos, vitórias, confronto direto (ROW a partir de 2010-11). Reproduz o playoff real em 15 de 15 épocas.
 
 ## Slide 6 — (a) Preparação dos dados
 - Features: % de pontos (último ano, média 2 anos, tendência), diferença de golos, PP/PK, playoff anterior; pontos dos 6 e 12 melhores, +/- e idade do núcleo, % que continua; guarda-redes titular (% defesas encolhida); treinador.
@@ -55,28 +56,27 @@ Seleção (2000-2003, 2005, 2006):
 
 | Modelo | spearman | rank_error | playoff_hits | pts_pct_error |
 |---|---|---|---|---|
-| last_season (baseline) | 0,533 | 3,211 | 0,719 | 0,070 |
-| ridge | 0,614 | 2,789 | 0,719 | 0,062 |
-| random_forest | 0,574 | 2,944 | 0,740 | 0,061 |
-| hist_gradient_boosting | 0,575 | 2,933 | 0,729 | 0,064 |
+| last_season (baseline) | 0,535 | 3,200 | 0,719 | 0,070 |
+| ridge | 0,613 | 2,789 | 0,719 | 0,062 |
+| random_forest | 0,574 | 2,956 | 0,740 | 0,061 |
+| hist_gradient_boosting | 0,576 | 2,944 | 0,729 | 0,064 |
 | final (ridge + last_season) | 0,629 | 2,744 | 0,760 | 0,060 |
 
 Holdout (2007-2009):
 
 | Modelo | spearman | rank_error | playoff_hits | pts_pct_error |
 |---|---|---|---|---|
-| last_season (baseline) | 0,434 | 3,622 | 0,625 | 0,063 |
-| ridge | 0,456 | 3,556 | 0,667 | 0,055 |
-| random_forest | 0,426 | 3,778 | 0,667 | 0,058 |
-| hist_gradient_boosting | 0,433 | 3,844 | 0,667 | 0,057 |
-| final (ridge + last_season) | 0,479 | 3,556 | 0,646 | 0,056 |
+| last_season (baseline) | 0,438 | 3,600 | 0,646 | 0,063 |
+| ridge | 0,454 | 3,556 | 0,667 | 0,055 |
+| random_forest | 0,425 | 3,756 | 0,688 | 0,058 |
+| hist_gradient_boosting | 0,435 | 3,844 | 0,667 | 0,057 |
+| final (ridge + last_season) | 0,479 | 3,533 | 0,667 | 0,056 |
 
 Figuras: `outputs/figures/a_modelos_vs_baseline.png`, `outputs/figures/a_ranking_exemplo_2009.png`.
 
 ## Slide 9 — (a) Limitações
 - Holdout claramente pior que a seleção para todos os modelos (anos mais difíceis, só 3 épocas): ganho sobre o baseline modesto e pouco robusto.
-- Verdade de referência desempata por W (sem ROW).
-- Plantel do teste revela quem joga: informação legítima, mas sensível à regra (ver `docs/data_contract.md`).
+- Plantel do teste revela quem joga durante a época, incluindo quem entra a meio: usamos essa informação porque é a que o teste dá (assumido; por confirmar com o professor).
 - Lesões, trocas e sorte não são previsíveis.
 
 ---
@@ -84,6 +84,7 @@ Figuras: `outputs/figures/a_modelos_vs_baseline.png`, `outputs/figures/a_ranking
 ## Slide 10 — (b) Definição do problema
 - Prever que equipas mudam de treinador. Alvo por omissão: troca a meio da época (`coach_change_mid`). Variante `coach_change_any` (inclui defeso, observável no `Coaches` de teste: treinador de abertura).
 - Previsão: as k equipas mais prováveis, com k = média histórica de trocas (cerca de 6 para mid, 11 para any).
+- Resposta entregue para 2010: união das trocas de defeso já conhecidas pelo treinador de abertura (EDM, CBS, TBL, ATL, NJD, PHO) com as trocas a meio previstas (EDM, CBS, TOR, FLO, NYI) = 9 equipas. Se o professor quiser só as trocas a meio, entrega-se `coach_change`.
 - Métricas: AUC, precision, recall, F1, acertos por época.
 
 ## Slide 11 — (b) Preparação dos dados
@@ -144,4 +145,5 @@ Figuras: `outputs/figures/b_modelos_vs_baseline.png`, `outputs/figures/b_pesos_l
 - Troca a meio da época: muito poucos casos (4-6 por época), AUC perto do acaso no holdout; nenhum modelo supera claramente o baseline.
 - O ganho em any vem sobretudo das trocas de defeso, observáveis no `Coaches` de teste (pressupõe que o teste traz o treinador de abertura, como verificado).
 - `change_probability` do modelo final de mid é um score, não uma probabilidade calibrada.
-- Alvo exato do professor por confirmar (mid ou any): ver `docs/data_contract.md`.
+- Alvo exato do professor por confirmar (mid ou any): entregamos as duas partes identificadas (`known`, `coach_change`). O F1 de any (~0,67) vem sobretudo das trocas de defeso conhecidas, não da capacidade do modelo.
+- Dúvidas em aberto e decisões por omissão: `docs/data_contract.md`.
