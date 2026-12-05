@@ -68,7 +68,7 @@ Holdout (2007–2009):
 ## Slide 21 — Conclusões
 - O desenho "histórico + início de época" garante que treino, validação e teste usam a mesma informação e o mesmo código, sem leakage.
 - (a) O ranking da época anterior já explica boa parte do seguinte; o modelo melhora-o pouco e de forma pouco robusta no holdout.
-- (b) A resposta são as trocas durante a época (as de defeso já são conhecidas no dia antes do 1.º jogo); são quase imprevisíveis e o melhor modelo é o baseline "piores equipas".
+- (b) Entregamos a união: trocas de defeso já conhecidas no dia antes do 1.º jogo + trocas previstas durante a época. As trocas durante a época são quase imprevisíveis; o melhor modelo é o baseline "piores equipas".
 - (c) O PIM é um traço estável do jogador; o modelo final melhora claramente o baseline (15,373 contra 17,109 de MAE no holdout).
 
 ## Slide 22 — Limitações e trabalho futuro
@@ -83,8 +83,9 @@ Slide pedido pelo professor, com as três perguntas. Previsões feitas com a inf
 - Este: 1 WAS (112) · 2 BUF (101) · 3 PIT (98) · 4 NJD (94) · 5 BOS (92) · 6 NYR (90) · 7 OTT (90) · 8 PHI (89) · 9 MTL (88) · 10 CAR (85) · 11 FLO (84) · 12 TBL (84) · 13 ATL (83) · 14 NYI (77) · 15 TOR (75)
 - Oeste: 1 SJS (104) · 2 CHI (101) · 3 VAN (100) · 4 DET (100) · 5 LAK (97) · 6 PHO (96) · 7 NAS (93) · 8 CAL (93) · 9 AND (92) · 10 COL (90) · 11 STL (90) · 12 MIN (86) · 13 DAL (86) · 14 CBS (85) · 15 EDM (69)
 
-**(b) Equipas que vão trocar de treinador durante a época:** Edmonton Oilers (EDM), Columbus Blue Jackets (CBS), Toronto Maple Leafs (TOR), Florida Panthers (FLO), New York Islanders (NYI)
-- Já trocaram no defeso (treinador de abertura novo, conhecido no teste): EDM, CBS, TBL, ATL, NJD, PHO
+**(b) Equipas que mudam de treinador em 2010 (9):**
+- Já mudaram no defeso (treinador de abertura novo, conhecido no teste): EDM, CBS, TBL, ATL, NJD, PHO
+- Previstas para mudar durante a época: TOR, FLO, NYI
 
 **(c) PIM previsto — jogadores que começam a época nos Philadelphia Flyers**
 - Carcillo 199 · Hartnell 117 · Shelley 97 · Walker 77 · Pronger 70 · O'Donnell 65 · Richards 60 · Coburn 60 · Briere 49 · Carter 49 · Meszaros 45 · Zherdev 44 · Powe 43 · Timonen 38 · Van Riemsdyk 33 · Giroux 26 · Carle 23 · Bartulis 21 · Betts 19 · Leino 13 · Nodl 10 · Wellwood 4 · Rinaldo 4 · Boucher 3 · Holmstrom 2 · Leighton 2 · Gustafsson 1 · Bobrovsky 0
@@ -174,7 +175,7 @@ Conferência Oeste:
 
 ## Anexo A4 — Previsões para 2010: (b) mudança de treinador
 
-Resposta: as 5 equipas com maior score de troca durante a época (k = média histórica de trocas a meio da época). O score é "1 − % de pontos da época anterior", não uma probabilidade calibrada.
+Resposta entregue: a união (9 equipas) das trocas de defeso já conhecidas com as 5 equipas com maior score de troca durante a época (k = média histórica de trocas a meio da época). Tabela das previstas durante a época: O score é "1 − % de pontos da época anterior", não uma probabilidade calibrada.
 
 | Equipa | Treinador de abertura | Treinador novo no defeso | Score |
 |---|---|---|---|
@@ -219,4 +220,4 @@ Figura: `outputs/figures/c_previsoes_PHI.png`. Ficheiro completo (979 jogadores)
 ## Anexo A6 — Contrato de dados
 - Teste (2010): Teams, Coaches (treinador de abertura), Scoring (um registo por jogador que joga, sem estatísticas), Goalies, Master (só jogadores novos). Detalhe em `docs/data_contract.md`.
 - Do Master só se usam `playerID, coachID, birthYear, height, weight, shootCatch, pos, firstNHL`.
-- Decisões sem resposta do professor: (b) = trocas durante a época; (c) = todos os jogadores do teste, incluindo guarda-redes, avaliado com MAE. Justificação em `docs/data_contract.md`.
+- Decisões sem resposta do professor: (b) = união das trocas de defeso conhecidas com as previstas durante a época; (c) = todos os jogadores do teste, incluindo guarda-redes, avaliado com MAE. Justificação em `docs/data_contract.md`.
