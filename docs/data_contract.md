@@ -59,3 +59,28 @@ Em `predict`, as equipas com mudança off aparecem com `known = 1`; as restantes
 4. Como se desempatam equipas com os mesmos pontos, dado que não há ROW?
 
 ## Person B
+
+### Respostas já dadas pelo professor
+
+| Tema | Resposta | Fonte |
+|---|---|---|
+| Momento da previsão | Dia antes do 1.º jogo da nova época; as previsões são para essa época | Mensagem do professor (fase final) |
+| Formato de (a) | Se o teste tiver `confID`, **um ranking por conferência**; as divisões (`divID`) podem alterar a ordem por pontos | Clarificação do professor sobre a pergunta (a) |
+| Formato do teste | Teams (year, lgID, tmID, franchID, confID, divID, name), Coaches (coachID, year, tmID, lgID), Scoring (playerID, year, tmID, lgID, pos), Goalies (playerID, year, tmID, lgID), Master (todas as colunas) | Mensagem do professor (fase final) |
+| Jogadores de (c) | Prever o PIM da época regular de cada jogador; no slide de previsões só os jogadores que começam a época nos Philadelphia Flyers (`franchID == tmID == "PHI"`) | Mensagem do professor (fase final) |
+| Entrega | Apresentação final + código até 6 de dezembro, com um slide extra com as previsões das três perguntas; feedback a 9 de dezembro | Mensagem do professor (fase final) |
+
+### Decisões para (c)
+
+- **Jogadores previstos:** todos os do `Scoring` de teste (979 linhas, uma por jogador), **incluindo guarda-redes** (`pos = G`), porque o enunciado pede o PIM de cada jogador. Em desenvolvimento usam-se os jogadores do plantel construído por `season_start` (a mesma regra da Person A).
+- **Alvo:** soma do PIM de todos os stints do jogador na época (`season_results` em `src/pim.py`). As 52 linhas NHL desde 1990 com PIM vazio ficam fora do treino.
+- **Master:** só se usam colunas da whitelist da Person A (`birthYear`, `height`, `weight`, `shootCatch`, `pos`, `firstNHL`). `firstNHL` serve para "anos desde a estreia", que é conhecido antes da época. `lastNHL`, `hofID` e `death*` nunca são usados.
+- **Master de teste:** só traz os 150 jogadores novos, por isso `predict_pim` junta-o ao Master de desenvolvimento, tal como `predict`.
+- **Nomes dos jogadores:** são lidos do Master completo só para mostrar no slide; não entram no modelo.
+- **Equipa do jogador:** a do `Scoring` de teste, que assumimos ser a de início de época (igual à pergunta 2 da Person A).
+
+### Perguntas em aberto para o professor
+
+1. Em (c), os guarda-redes também contam como "jogadores"? Assumimos que sim (estão no `Scoring` de teste com `pos = G`).
+2. Em (c), a avaliação é feita sobre todos os jogadores do `Scoring` de teste ou só sobre os dos Flyers?
+3. Que métrica será usada para avaliar (c) (MAE, RMSE, outra)? Escolhemos o modelo pelo MAE.
