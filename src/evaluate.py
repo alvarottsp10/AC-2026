@@ -26,7 +26,7 @@ def walk_forward(data, years, predict):
 
 def ranking_scores(season):
     season = season.assign(
-        true_rank=conference_ranking(season, "Pts", tiebreak=["W"])["rank"],
+        true_rank=conference_ranking(season, "Pts", tiebreak="official")["rank"],
         predicted_rank=conference_ranking(season, "prediction")["rank"],
     )
     rows = []

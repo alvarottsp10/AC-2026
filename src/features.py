@@ -168,7 +168,7 @@ def team_results(tables, year):
     known = teams["franchID"].map(previous).notna().to_numpy()
     teams["coach_change_off"] = (teams["tmID"].map(changed).fillna(False).astype(bool) & known).astype(int)
     teams["coach_change_any"] = teams[["coach_change_mid", "coach_change_off"]].max(axis=1)
-    return teams[["tmID", "Pts", "W", "pts_pct", "playoff", "coach_change_mid", "coach_change_off", "coach_change_any"]]
+    return teams[["tmID", "Pts", "W", "SoW", "pts_pct", "playoff", "coach_change_mid", "coach_change_off", "coach_change_any"]]
 
 
 def training_years(tables, first=None, before=None):

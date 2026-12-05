@@ -46,16 +46,36 @@ Em `predict`, as equipas com mudança off aparecem com `known = 1`; as restantes
 
 ### Limitações conhecidas
 
-- **Desempate ROW:** a NHL usa ROW (vitórias sem shootout) desde 2005; os dados não têm ROW. O ranking real de desenvolvimento desempata por W. Em 2008 há um empate MTL/FLO em pontos e W que a NHL resolve pelo confronto direto, por isso o top-8 coincide com o playoff real em todas as épocas desde 1994 menos essa.
+- **Desempate:** o ranking real usa os desempates oficiais da NHL (`tiebreak="official"` em `src/ranking.py`): até 2009-10, pontos, vitórias (W) e pontos no confronto direto (`TeamVsTeam`); a partir de 2010-11, pontos, ROW (= W − SoW, vitórias sem shootout), W e confronto direto. Com esta regra o top-8 coincide com o playoff real em todas as 15 épocas desde 1994 (o empate MTL/FLO de 2008 é resolvido pelo confronto direto, a favor de MTL). Nas previsões a ordenação é pelos pontos previstos, que na prática não empatam.
 - **TeamsHalf** só cobre 1916-1920 e não é usado.
 - **Stint:** em desenvolvimento a equipa do jogador é a do stint 1. O teste tem uma linha por jogador, que assumimos ser a primeira equipa.
 - **Troca a meio da época** tem poucos casos (cerca de 6 por época na seleção e 5 no holdout), logo as métricas de (b) mid são muito ruidosas.
 
-### Perguntas em aberto para o professor
+### Dúvidas em aberto e decisão por omissão
 
-1. É intencional que o conjunto de teste revele o plantel completo da época (quem joga durante a época), incluindo jogadores que só entram mais tarde?
-2. Em jogadores trocados a meio da época, o teste atribui-os à primeira equipa (stint 1)? Assumimos que sim.
-3. O alvo de (b) é a troca de treinador **a meio da época** ou **qualquer** troca (inclui defeso)? Com o `Coaches` de teste só com o treinador de abertura, a troca de defeso é observável.
-4. Como se desempatam equipas com os mesmos pontos, dado que não há ROW?
+Até haver resposta do professor, o projeto segue estas decisões. Se a resposta for diferente, a coluna "Se não" diz o que muda.
+
+| # | Dúvida | Decisão por omissão | Porquê | Se não |
+|---|---|---|---|---|
+| 1 | O plantel de teste inclui jogadores que só entram durante a época? | Sim: `ROSTER_RULE = "all"` | O `Scoring` de teste tem 32,6 jogadores por equipa, igual a "todos os que jogam" no desenvolvimento (32,1-32,6), não a um plantel de abertura (~23) | Mudar `ROSTER_RULE` em `src/config.py` para `gp` ou `gp_or_prior` |
+| 2 | Jogadores trocados aparecem na primeira equipa? | Sim: equipa do stint 1 | Uma linha por jogador, sem stint; 979 jogadores em 2010 contra 978 em 2008 | (a)/(b): contar o jogador na equipa indicada. (c): prever sempre o PIM total da época do jogador, em todas as equipas |
+| 3 | (b) é troca a meio da época ou qualquer troca? | Entregar a união: trocas de defeso conhecidas (`known = 1`) + trocas a meio previstas (`coach_change_any`) | O `Coaches` de teste dá o treinador de abertura, por isso as trocas de defeso são factos, não previsões | Só a meio da época: entregar a coluna `coach_change` |
+| 4 | Como se desempatam equipas com os mesmos pontos? | Regras oficiais da NHL por época (ver Limitações) | Reproduz o playoff real em 15 de 15 épocas | Mudar `true_order` em `src/ranking.py` |
+
+Na apresentação, as métricas de "any" não devem ser lidas como capacidade do modelo: o F1 de ~0,67 vem sobretudo das trocas de defeso já conhecidas. As trocas a meio da época são quase imprevisíveis (F1 de holdout 0,14-0,21).
+
+### Email para o professor (rascunho)
+
+> Assunto: AC 2026/27 — dúvidas sobre o projeto de hóquei
+>
+> Boa tarde, Professor. Temos quatro dúvidas sobre os dados de teste e os alvos. Indicamos a interpretação que estamos a seguir; se não houver indicação em contrário, mantemo-la.
+>
+> 1. O `Scoring.csv` de teste tem cerca de 33 jogadores por equipa, o que corresponde a todos os que jogam durante a época (incluindo quem entra a meio). É intencional? Estamos a usá-lo assim.
+> 2. Os jogadores trocados a meio da época aparecem na primeira equipa por onde jogam? Assumimos que sim, e em (c) prevemos o PIM total da época do jogador.
+> 3. Em (b), "equipas que vão mudar de treinador" inclui as mudanças feitas antes da época (visíveis no `Coaches.csv` de teste, que traz o treinador de abertura) ou só as mudanças durante a época? Vamos entregar as duas, identificadas separadamente.
+> 4. Para o ranking real, usamos os desempates oficiais da NHL: pontos, vitórias e confronto direto (com ROW a partir de 2010-11). Está correto?
+>
+> Obrigado,
+> [nomes do grupo]
 
 ## Person B
