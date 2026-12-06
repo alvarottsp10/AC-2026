@@ -142,9 +142,10 @@ def linear(model):
     return make_pipeline(SimpleImputer(strategy="median"), StandardScaler(), model)
 
 
-def forest(leaf):
+def forest(leaf, criterion="squared_error", trees=300):
     return make_pipeline(SimpleImputer(strategy="median"),
-                         RandomForestRegressor(300, min_samples_leaf=leaf, max_features=0.5, random_state=0, n_jobs=-1))
+                         RandomForestRegressor(trees, min_samples_leaf=leaf, max_features=0.5, criterion=criterion,
+                                               random_state=0, n_jobs=-1))
 
 
 def boosting(loss="poisson", depth=4):
@@ -165,8 +166,8 @@ def poisson(train, test):
     return fitted(boosting(), train).predict(test[FEATURES])
 
 
-def random_forest(train, test, leaf=10):
-    return fitted(forest(leaf), train).predict(test[FEATURES])
+def random_forest(train, test, leaf=10, criterion="squared_error", trees=300):
+    return fitted(forest(leaf, criterion, trees), train).predict(test[FEATURES])
 
 
 def two_part(train, test):
@@ -181,8 +182,13 @@ def rookie_model(train, test):
     return fitted(boosting("absolute_error"), rookies, ROOKIE_FEATURES).predict(test[ROOKIE_FEATURES])
 
 
+def veteran_model(train, test):
+    # Floresta com erro absoluto (escolhida só com os anos de seleção: MAE 17.136 vs 17.343 com erro quadrático)
+    return random_forest(train, test, leaf=10, criterion="absolute_error", trees=100)
+
+
 def final(train, test):
-    veterans = random_forest(train, test, leaf=10)
+    veterans = veteran_model(train, test)
     return np.where(test["rookie"] == 1, rookie_model(train, test), veterans)
 
 
