@@ -29,7 +29,7 @@ def sanity_checks(dev, test, players):
     print(f"Jogadores no Scoring de teste: {test['Scoring']['playerID'].nunique()} | linhas previstas: {len(players)}")
     print(f"Previsões em falta: {players['predicted_PIM'].isna().sum()} | estreantes: {players['rookie'].sum()}")
     print(f"PIM médio previsto: {players['predicted_PIM'].mean():.1f} | PIM médio real na última época: {last['PIM'].mean():.1f}")
-    print(f"PIM por jogo previsto: {players['predicted_PIM'].sum() / last['GP'].sum():.2f} | "
+    print(f"PIM por jogo previsto (aproximação: divide pelos jogos da última época): {players['predicted_PIM'].sum() / last['GP'].sum():.2f} | "
           f"PIM por jogo da liga na última época: {last['PIM'].sum() / last['GP'].sum():.2f}")
 
 

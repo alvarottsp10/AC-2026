@@ -121,8 +121,12 @@ def dataset_years(tables, before=None):
 
 
 def position_median(train, test):
+    # Posição 'F' (avançado genérico) e 'W' (ala) não distinguem C/L/R: usam a mediana de todos os avançados
     rookies = train[train["rookie"] == 1]
-    by_position = rookies.groupby(rookies["pos"].str[0])["PIM"].median()
+    first = rookies["pos"].str[0]
+    by_position = rookies.groupby(first)["PIM"].median()
+    by_position["F"] = rookies.loc[first.isin(["C", "L", "R", "F", "W"]), "PIM"].median()
+    by_position["W"] = by_position["F"]
     return test["pos"].str[0].map(by_position).fillna(rookies["PIM"].median())
 
 
