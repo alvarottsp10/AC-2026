@@ -5,10 +5,10 @@ Continua a numeração dos slides da Person A (1–14). Limite do relatório: 40
 ---
 
 ## Slide 15 — EDA para (c)
-- PIM por jogador e época (2005–2009): média 35,8, mediana 28, máximo 324; 13% com 0 PIM. Distribuição muito assimétrica. Figura: `outputs/figures/c_eda_distribuicao.png`.
+- PIM por jogador e época (2005–2009): média 35,8, mediana 28, máximo 324 (408 desde 1990); 13% com 0 PIM. Distribuição muito assimétrica. Figura: `outputs/figures/c_eda_distribuicao.png`.
 - Defesas e alas acumulam mais (média ~41); guarda-redes quase nada (~3). Mais jogos, mais PIM. Figura: `outputs/figures/c_eda_posicao_e_jogos.png`.
-- Persistência forte: correlação 0,73 com a época anterior. 16% dos jogadores-época não têm histórico (estreantes). Figura: `outputs/figures/c_eda_persistencia.png`.
-- O PIM por jogo da liga cai de ~1,0 (1995) para 0,66 (2009), com quebra em 2005. Figura: `outputs/figures/c_eda_tendencia_liga.png`.
+- Persistência forte (NHL desde 1990): correlação 0,73 com a época anterior. 16% dos jogadores-época não têm histórico (estreantes). Figura: `outputs/figures/c_eda_persistencia.png`.
+- O PIM por jogo da liga cai de 1,24 (1990) para 0,66 (2009), com quebra em 2005. Figura: `outputs/figures/c_eda_tendencia_liga.png`.
 
 ---
 
@@ -29,7 +29,7 @@ Continua a numeração dos slides da Person A (1–14). Limite do relatório: 40
 - Seleção: 2000–2003, 2005, 2006 (escolha do modelo e de `min_samples_leaf`). Holdout: 2007–2009, avaliado uma vez.
 - Baselines: PIM da época anterior; PIM/GP de carreira × GP anterior. Estreantes: mediana da posição.
 - Modelos: Ridge em log(1+PIM), Gradient Boosting Poisson, Random Forest, modelo em duas partes (GP previsto × PIM/GP previsto).
-- Final: Random Forest (leaf 10) para quem tem histórico + Gradient Boosting com erro absoluto só para estreantes. Os modelos de média sobrestimam os estreantes (muitos jogam poucos jogos); com erro absoluto o modelo estima a mediana.
+- Final: Random Forest com erro absoluto (leaf 10, escolhido na seleção: MAE 17,136 contra 17,343 com erro quadrático) para quem tem histórico + Gradient Boosting com erro absoluto só para estreantes. Os modelos de média sobrestimam os estreantes (muitos jogam poucos jogos); com erro absoluto o modelo estima a mediana.
 
 ## Slide 19 — (c) Resultados
 Seleção (2000–2003, 2005, 2006):
@@ -41,7 +41,7 @@ Seleção (2000–2003, 2005, 2006):
 | poisson_boosting | 18,143 | 26,960 | 0,794 | 0,714 |
 | random_forest_leaf10 | 17,621 | 26,032 | 0,778 | 0,731 |
 | two_part (GP x PIM/GP) | 17,853 | 26,571 | 0,789 | 0,720 |
-| final (forest + rookie model) | 17,343 | 26,335 | 0,749 | 0,728 |
+| final (forest + rookie model) | 17,136 | 26,393 | 0,735 | 0,734 |
 
 Holdout (2007–2009):
 
@@ -52,14 +52,14 @@ Holdout (2007–2009):
 | poisson_boosting | 15,793 | 23,773 | 0,776 | 0,765 |
 | random_forest_leaf10 | 15,806 | 23,820 | 0,770 | 0,767 |
 | two_part (GP x PIM/GP) | 15,771 | 23,571 | 0,780 | 0,771 |
-| final (forest + rookie model) | 15,373 | 23,892 | 0,728 | 0,767 |
+| final (forest + rookie model) | 15,038 | 23,911 | 0,706 | 0,769 |
 
-- No holdout o modelo final reduz o MAE em 10% face ao baseline "época anterior" (15,373 contra 17,109).
+- No holdout o modelo final reduz o MAE em 12% face ao baseline "época anterior" (15,038 contra 17,109); na seleção, 17,136 contra 18,961. Por época, ganha em 6 de 6 (seleção) e 3 de 3 (holdout).
 - Figuras: `outputs/figures/c_modelos_vs_baseline.png`, `outputs/figures/c_real_vs_previsto.png`, `outputs/figures/c_importancia.png`.
 
 ## Slide 20 — (c) Limitações
 - Os jogos que cada jogador vai disputar (lesões, despromoções, trocas) não se conhecem antes da época e explicam grande parte do erro.
-- Os valores extremos (lutadores com 200+ PIM) ficam subestimados (ver `c_real_vs_previsto.png`).
+- Os valores extremos (lutadores com 200+ PIM) ficam subestimados (ver `c_real_vs_previsto.png`); os alas (L, R) têm o maior erro no holdout (`c_erro_por_grupo_holdout.png`).
 - Estreantes: só há biografia e posição, por isso a previsão fica perto da mediana.
 - A Ridge em log(1+PIM) é instável no holdout (RMSE muito alto por previsões extremas); fica fora da figura.
 
@@ -69,7 +69,7 @@ Holdout (2007–2009):
 - O desenho "histórico + início de época" garante que treino, validação e teste usam a mesma informação e o mesmo código, sem leakage.
 - (a) O ranking da época anterior já explica boa parte do seguinte; o modelo melhora-o pouco e de forma pouco robusta no holdout.
 - (b) Entregamos a união: trocas de defeso já conhecidas no dia antes do 1.º jogo + trocas previstas durante a época. As trocas durante a época são quase imprevisíveis; o melhor modelo é o baseline "piores equipas".
-- (c) O PIM é um traço estável do jogador; o modelo final melhora claramente o baseline (15,373 contra 17,109 de MAE no holdout).
+- (c) O PIM é um traço estável do jogador; o modelo final melhora claramente o baseline (15,038 contra 17,109 de MAE no holdout).
 
 ## Slide 22 — Limitações e trabalho futuro
 - Avaliação com poucas épocas de holdout (3), por isso as métricas de (a) e (b) são ruidosas.
@@ -88,7 +88,7 @@ Slide pedido pelo professor, com as três perguntas. Previsões feitas com a inf
 - Previstas para mudar durante a época: TOR, FLO, NYI
 
 **(c) PIM previsto — jogadores que começam a época nos Philadelphia Flyers**
-- Carcillo 199 · Hartnell 117 · Shelley 97 · Walker 77 · Pronger 70 · O'Donnell 65 · Richards 60 · Coburn 60 · Briere 49 · Carter 49 · Meszaros 45 · Zherdev 44 · Powe 43 · Timonen 38 · Van Riemsdyk 33 · Giroux 26 · Carle 23 · Bartulis 21 · Betts 19 · Leino 13 · Nodl 10 · Wellwood 4 · Rinaldo 4 · Boucher 3 · Holmstrom 2 · Leighton 2 · Gustafsson 1 · Bobrovsky 0
+- Carcillo 199 · Hartnell 113 · Shelley 96 · Walker 80 · Pronger 70 · O'Donnell 62 · Richards 60 · Coburn 58 · Carter 49 · Briere 47 · Meszaros 44 · Powe 43 · Zherdev 43 · Timonen 38 · Van Riemsdyk 30 · Giroux 25 · Carle 23 · Bartulis 22 · Betts 18 · Leino 12 · Nodl 9 · Wellwood 4 · Rinaldo 4 · Holmstrom 2 · Leighton 2 · Boucher 2 · Gustafsson 1 · Bobrovsky 0
 
 ---
 
@@ -115,7 +115,7 @@ Seleção:
 | random_forest_leaf10 | 17,621 | 26,032 | 0,778 | 0,731 | 15,534 | 18,010 |
 | random_forest_leaf20 | 17,628 | 26,033 | 0,779 | 0,731 | 15,581 | 18,009 |
 | two_part (GP x PIM/GP) | 17,853 | 26,571 | 0,789 | 0,720 | 15,530 | 18,285 |
-| final (forest + rookie model) | 17,343 | 26,335 | 0,749 | 0,728 | 13,761 | 18,010 |
+| final (forest + rookie model) | 17,136 | 26,393 | 0,735 | 0,734 | 13,761 | 17,764 |
 
 Holdout:
 
@@ -129,7 +129,7 @@ Holdout:
 | random_forest_leaf10 | 15,806 | 23,820 | 0,770 | 0,767 | 13,823 | 16,175 |
 | random_forest_leaf20 | 15,796 | 23,844 | 0,771 | 0,767 | 13,771 | 16,173 |
 | two_part (GP x PIM/GP) | 15,771 | 23,571 | 0,780 | 0,771 | 13,778 | 16,142 |
-| final (forest + rookie model) | 15,373 | 23,892 | 0,728 | 0,767 | 11,071 | 16,175 |
+| final (forest + rookie model) | 15,038 | 23,911 | 0,706 | 0,769 | 11,071 | 15,777 |
 
 ## Anexo A3 — Previsões para 2010: (a) ranking por conferência
 
@@ -200,19 +200,19 @@ Informação já conhecida no dia antes do 1.º jogo (treinador de abertura dife
 
 | Jogador | Pos | PIM última época | PIM previsto | Jogador | Pos | PIM última época | PIM previsto |
 |---|---|---|---|---|---|---|---|
-| Daniel Carcillo | L | 207 | 199 |  James Van Riemsdyk | L | 30 | 33 |
-| Scott Hartnell | R | 155 | 117 |  Claude Giroux | R | 23 | 26 |
-| Jody Shelley | L | 115 | 97 |  Matt Carle | D | 16 | 23 |
-| Matt Walker | D | 90 | 77 |  Oskars Bartulis | D | 28 | 21 |
-| Chris Pronger | D | 79 | 70 |  Blair Betts | C | 14 | 19 |
-| Sean O'Donnell | D | 70 | 65 |  Ville Leino | L | 10 | 13 |
-| Mike Richards | C | 79 | 60 |  Andreas Nodl | R | 0 | 10 |
-| Braydon Coburn | D | 54 | 60 |  Eric Wellwood | L |  | 4 |
-| Danny Briere | C | 71 | 49 |  Zac Rinaldo | C |  | 4 |
-| Jeff Carter | C | 38 | 49 |  Brian Boucher | G | 2 | 3 |
-| Andrej Meszaros | D | 50 | 45 |  Ben Holmstrom | C |  | 2 |
-| Nikolai Zherdev | R | 39 | 44 |  Michael Leighton | G | 0 | 2 |
-| Darroll Powe | C | 54 | 43 |  Erik Gustafsson | D |  | 1 |
+| Daniel Carcillo | L | 207 | 199 |  James Van Riemsdyk | L | 30 | 30 |
+| Scott Hartnell | R | 155 | 113 |  Claude Giroux | R | 23 | 25 |
+| Jody Shelley | L | 115 | 96 |  Matt Carle | D | 16 | 23 |
+| Matt Walker | D | 90 | 80 |  Oskars Bartulis | D | 28 | 22 |
+| Chris Pronger | D | 79 | 70 |  Blair Betts | C | 14 | 18 |
+| Sean O'Donnell | D | 70 | 62 |  Ville Leino | L | 10 | 12 |
+| Mike Richards | C | 79 | 60 |  Andreas Nodl | R | 0 | 9 |
+| Braydon Coburn | D | 54 | 58 |  Eric Wellwood | L |  | 4 |
+| Jeff Carter | C | 38 | 49 |  Zac Rinaldo | C |  | 4 |
+| Danny Briere | C | 71 | 47 |  Ben Holmstrom | C |  | 2 |
+| Andrej Meszaros | D | 50 | 44 |  Michael Leighton | G | 0 | 2 |
+| Darroll Powe | C | 54 | 43 |  Brian Boucher | G | 2 | 2 |
+| Nikolai Zherdev | R | 39 | 43 |  Erik Gustafsson | D |  | 1 |
 | Kimmo Timonen | D | 50 | 38 |  Sergei Bobrovsky | G |  | 0 |
 
 Figura: `outputs/figures/c_previsoes_PHI.png`. Ficheiro completo (979 jogadores): `outputs/predictions_2010/c_pim.csv`.
