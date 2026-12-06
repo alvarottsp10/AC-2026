@@ -73,7 +73,7 @@ Ficam em `outputs/` e estão todos versionados no repositório (previsões, vali
 ## Estrutura
 
 ```
-docs/                       enunciado, contrato de dados, rascunhos dos slides, registo de uso de IA (AGT)
+docs/                       enunciado, apresentação (PPTX e PDF), registo de uso de IA (AGT)
 hockey_development_data/    dados de desenvolvimento (1909–2009, sem 2004)
 hockey_test_data/           dados da época de teste (2010)
 src/config.py               anos de seleção/holdout e opções partilhadas
