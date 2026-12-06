@@ -7,7 +7,7 @@ from sklearn.metrics import f1_score, mean_absolute_error, precision_score, reca
 from . import config
 from .data import ROOT, load_dev, season_start
 from .features import build_dataset, team_results, training_years
-from .models import COACH_MODELS, POINTS_MODELS, expected_changes, pick_changes
+from .models import COACH_MODELS, COACH_POLICIES, POINTS_MODELS, expected_changes, pick_changes
 from .ranking import conference_ranking
 
 warnings.filterwarnings("ignore")
@@ -43,12 +43,16 @@ def ranking_scores(season):
     return scores
 
 
-def coach_scores(season, target):
-    chosen = season.groupby("year", group_keys=False).apply(
-        lambda year: pick_changes(year["prediction"], year["how_many"].iloc[0]))
+def coach_scores(season, target, picks=False):
+    # picks=True: a previsão já é 0/1 (política de escolha), sem AUC
+    if picks:
+        chosen = season["prediction"].astype(int)
+    else:
+        chosen = season.groupby("year", group_keys=False).apply(
+            lambda year: pick_changes(year["prediction"], year["how_many"].iloc[0]))
     truth = season[target]
     return pd.Series({
-        "auc": roc_auc_score(truth, season["prediction"]),
+        "auc": float("nan") if picks else roc_auc_score(truth, season["prediction"]),
         "precision": precision_score(truth, chosen),
         "recall": recall_score(truth, chosen),
         "f1": f1_score(truth, chosen),
@@ -73,6 +77,10 @@ def evaluate_coaches(teams, years, target):
             continue
         season = walk_forward(teams, years, lambda train, test: predict(train, test, target))
         results[name] = coach_scores(season.assign(how_many=season["year"].map(how_many)), target)
+    if target == "coach_change_any":
+        for name, policy in COACH_POLICIES.items():
+            season = walk_forward(teams, years, policy)
+            results[name] = coach_scores(season, target, picks=True)
     return pd.DataFrame(results).T
 
 

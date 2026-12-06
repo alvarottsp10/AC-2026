@@ -1,3 +1,4 @@
+import pandas as pd
 from sklearn.ensemble import (HistGradientBoostingClassifier, HistGradientBoostingRegressor,
                               RandomForestClassifier, RandomForestRegressor)
 from sklearn.impute import SimpleImputer
@@ -71,7 +72,7 @@ def logistic_coach(train, test, target, C=0.1):
 def forest_coach(train, test, target):
     model = forest(RandomForestClassifier(500, min_samples_leaf=10, max_features=0.3,
                                           class_weight="balanced_subsample", random_state=0))
-    return model.fit(train[TEAM_FEATURES], train[target]).predict_proba(test[TEAM_FEATURES])[:, 1]
+    return model.fit(train[COACH_FEATURES], train[target]).predict_proba(test[COACH_FEATURES])[:, 1]
 
 
 def boosting_coach(train, test, target):
@@ -114,3 +115,30 @@ def expected_changes(train, n_teams, target):
 
 def pick_changes(probabilities, how_many):
     return (probabilities.rank(ascending=False, method="first") <= how_many).astype(int)
+
+
+# Políticas de (b) que devolvem diretamente 0/1 (sem pontuações): alvo coach_change_any
+def known_changes(test):
+    return test["coach_new"].fillna(0).astype(int)
+
+
+def known_only(train, test):
+    return known_changes(test).to_numpy()
+
+
+def delivered(train, test):
+    # Regra entregue: mudanças já conhecidas na pré-época + as k de meio de época mais fracas entre todas as equipas
+    k = expected_changes(train, len(test), "coach_change_mid")
+    scores = pd.Series(worst_teams(train, test, None), index=test.index)
+    return (pick_changes(scores, k) | known_changes(test)).astype(int)
+
+
+def excl_known(train, test):
+    # Como a anterior, mas as k de meio de época escolhem-se só entre as equipas sem mudança conhecida
+    k = expected_changes(train, len(test), "coach_change_mid")
+    scores = pd.Series(worst_teams(train, test, None), index=test.index)
+    scores[known_changes(test) == 1] = -1
+    return (pick_changes(scores, k) | known_changes(test)).astype(int)
+
+
+COACH_POLICIES = {"known_only": known_only, "delivered": delivered, "excl_known": excl_known}

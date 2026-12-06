@@ -7,7 +7,7 @@ import pandas as pd
 from . import config
 from .data import ROOT, TEST_DIR, history, load_dev, load_test, season_start
 from .features import build_dataset, team_features, training_years
-from .models import expected_changes, final_coach, final_points, pick_changes
+from .models import delivered, expected_changes, final_coach, final_points, pick_changes
 from .ranking import conference_ranking
 
 warnings.filterwarnings("ignore")
@@ -36,7 +36,8 @@ def predict_season(dev, test):
 
     teams["change_probability"] = final_coach(train, teams, target)
     teams["coach_change"] = pick_changes(teams["change_probability"], expected_changes(train, len(teams), target))
-    teams["coach_change_any"] = (teams["coach_change"] | teams["known"]).astype(int)
+    # Regra final de (b): a mesma política 'delivered' validada em src.evaluate
+    teams["coach_change_any"] = delivered(train, teams)
     coaches = teams.sort_values(["known", "change_probability"], ascending=False)[
         ["tmID", "name", "coachID", "change_probability", "coach_change", "coach_change_off", "known", "coach_change_any"]]
 
