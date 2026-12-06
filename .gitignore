@@ -5,3 +5,7 @@ __pycache__/
 .DS_Store
 outputs/*
 !outputs/.gitkeep
+!outputs/predictions_2010/
+!outputs/validation_*.csv
+!outputs/roster_check.csv
+!outputs/figures/
