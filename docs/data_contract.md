@@ -27,12 +27,12 @@ Plantel inicial = todos os jogadores que jogam na época pela primeira equipa (s
 | Regra | Tamanho médio | Correlação com pts_pct | Correlação (2005 em diante) | Spearman (seleção) |
 |---|---|---|---|---|
 | all (omissão) | 32,5 | -0,53 | -0,52 | 0,629 |
-| gp >= 10 | 26,8 | -0,49 | -0,47 | 0,602 |
-| gp >= 20 | 24,3 | -0,29 | -0,24 | 0,612 |
-| gp >= 30 | 22,3 | -0,09 | -0,15 | 0,566 |
-| gp >= 41 | 20,2 | 0,12 | 0,03 | 0,563 |
+| gp >= 10 | 26,8 | -0,49 | -0,47 | 0,604 |
+| gp >= 20 | 24,3 | -0,29 | -0,23 | 0,615 |
+| gp >= 30 | 22,3 | -0,09 | -0,15 | 0,568 |
+| gp >= 41 | 20,2 | 0,12 | 0,03 | 0,564 |
 
-O Spearman de seleção usa o modelo final com alpha 100. É uma propriedade dos dados de teste, não uma fuga criada por nós: usamos exatamente a informação que o teste fornece. Mantém-se como nota de EDA. O efeito nas métricas de seleção é pequeno (Spearman entre 0,56 e 0,63; `all` é a melhor).
+O Spearman de seleção usa o modelo final com alpha 100 (valores de `outputs/roster_check.csv`, reproduzidos por `python -m src.evaluate`/`src.analysis`). É uma propriedade dos dados de teste, não uma fuga criada por nós: usamos exatamente a informação que o teste fornece. Mantém-se como nota de EDA. O efeito nas métricas de seleção é pequeno (Spearman entre 0,56 e 0,63; `all` é a melhor).
 
 ### Alvos de (b)
 
@@ -63,6 +63,19 @@ Até haver resposta do professor, o projeto segue estas decisões. Se a resposta
 | 4 | Como se desempatam equipas com os mesmos pontos? | Regras oficiais da NHL por época (ver Limitações) | Reproduz o playoff real em 15 de 15 épocas | Mudar `true_order` em `src/ranking.py` |
 
 Na apresentação, as métricas de "any" não devem ser lidas como capacidade do modelo: o F1 de ~0,67 vem sobretudo das trocas de defeso já conhecidas. As trocas a meio da época são quase imprevisíveis (F1 de holdout 0,14-0,21).
+
+### Decisão de (b): regra entregue (registo)
+
+Comparação feita **na seleção** (2000-2003, 2005, 2006), alvo `coach_change_any`, F1 (`outputs/validation_coaches_selection.csv` e `_holdout.csv`):
+
+| Política | F1 seleção | F1 holdout |
+|---|---|---|
+| `known_only` (só trocas de defeso conhecidas) | 0,673 | 0,784 |
+| `delivered` (conhecidas + as k piores equipas, escolhidas entre todas; regra de `src/predict.py`) | **0,738** | 0,689 |
+| `excl_known` (as k escolhem-se só entre equipas sem troca conhecida) | 0,715 | 0,667 |
+| melhor modelo (`off_first + hist_gradient_boosting`) | 0,695 | 0,667 |
+
+Foi entregue `delivered` porque é a melhor na seleção, que é onde se escolhe. **Nota de honestidade:** no holdout, `known_only` é melhor (0,784 contra 0,689), ou seja, a parte prevista a meio da época não acrescentou nada nessas 3 épocas. Não alterámos a decisão depois de ver o holdout, para não o usar na escolha. A diferença também não é conclusiva: `delivered` ganha a `known_only` em 5 de 6 épocas na seleção e perde em 3 de 3 no holdout (`outputs/validation_significance.csv`; nas 9 épocas F1 0,714 contra 0,697, p = 1,0). Para as trocas a meio da época, os modelos ficam perto do acaso (AUC de holdout entre 0,46 e 0,58) e o ganho de (b) any vem das trocas de defeso conhecidas. O ficheiro `b_coach_changes.csv` identifica as duas partes (`known` e `coach_change`), por isso qualquer das leituras do enunciado pode ser usada.
 
 ### Email para o professor (rascunho)
 
