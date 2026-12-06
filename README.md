@@ -6,14 +6,13 @@ FEUP M.EIC001 2026/27. No dia antes do primeiro jogo de uma nova época, prever:
 - **(b)** as equipas que vão trocar de treinador;
 - **(c)** os minutos de penalização (PIM) de cada jogador na época regular.
 
-## Divisão do trabalho
+## Autores
 
-| Parte | Responsável | Ficheiros |
-|---|---|---|
-| Base comum, (a) ranking e (b) treinadores | Person A | `src/config.py`, `src/data.py`, `src/ranking.py`, `src/features.py`, `src/models.py`, `src/evaluate.py`, `src/predict.py`, notebooks `01`, `02` |
-| (c) PIM por jogador, README, registo de IA | Person B | `src/pim.py`, `src/predict_pim.py`, notebook `03`, `docs/AI_USAGE.md` |
+Álvaro Pacheco (up202207733) e Henrique Gonçalves (up202307344). O trabalho foi desenvolvido em conjunto: base comum, (a) ranking, (b) treinadores, (c) PIM por jogador, notebooks, slides e registo de uso de IA (`docs/AI_USAGE.md`).
 
 ## Setup
+
+Python 3.13.2 (versão usada no ambiente virtual; dependências fixadas em `requirements.txt`).
 
 ```bash
 python3 -m venv .venv
@@ -38,7 +37,17 @@ Tudo de seguida (cerca de 4 minutos):
 python -m src.evaluate && python -m src.pim && python -m src.predict && python -m src.predict_pim
 ```
 
+Ordem: `src.pim` e `src.predict_pim` são independentes de `src.evaluate` e `src.predict`, mas o fim do notebook `03_pim.ipynb` lê `outputs/predictions_2010/c_pim_PHI.csv`, escrito por `src.predict_pim`, por isso o notebook 03 corre depois de `src.predict_pim`.
+
 Os comandos de previsão leem `hockey_test_data/`. Para usar outra pasta com Teams, Coaches, Scoring, Goalies e Master: `python -m src.predict caminho/pasta` e `python -m src.predict_pim caminho/pasta`.
+
+## Testes
+
+```bash
+python -m pytest tests/ -q
+```
+
+`tests/test_leakage.py` verifica que as features de uma época não mudam quando os resultados dessa época (ou de épocas futuras) são alterados. `tests/test_predictions_schema.py` verifica o formato das previsões em `outputs/predictions_2010/` (é ignorado se os ficheiros ainda não existirem; correr antes os comandos de previsão).
 
 ## Resultados
 
