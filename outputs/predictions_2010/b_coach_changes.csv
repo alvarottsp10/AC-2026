@@ -1,0 +1,31 @@
+tmID,name,coachID,change_probability,coach_change,coach_change_off,known,coach_change_any
+EDM,Edmonton Oilers,renneto01c,0.6219512195121951,1,1,1,1
+CBS,Columbus Blue Jackets,arniesc01c,0.5182926829268293,1,1,1,1
+TBL,Tampa Bay Lightning,bouchgu01c,0.5121951219512195,0,1,1,1
+ATL,Atlanta Thrashers,ramsacr01c,0.49390243902439024,0,1,1,1
+NJD,New Jersey Devils,maclejo01c,0.3719512195121951,0,1,1,1
+PHO,Phoenix Coyotes,tippeda01c,0.3475609756097561,0,1,1,1
+TOR,Toronto Maple Leafs,wilsoro02c,0.5487804878048781,1,0,0,1
+FLO,Florida Panthers,deboepe01c,0.5304878048780488,1,0,0,1
+NYI,New York Islanders,gordosc01c,0.5182926829268293,1,0,0,1
+CAR,Carolina Hurricanes,mauripa01c,0.5121951219512195,0,0,0,0
+MIN,Minnesota Wild,richato01c,0.4878048780487805,0,0,0,0
+NYR,New York Rangers,tortojo01c,0.4695121951219512,0,0,0,0
+DAL,Dallas Stars,crawfma01c,0.46341463414634143,0,0,0,0
+MTL,Montreal Canadiens,martija02c,0.46341463414634143,0,0,0,0
+PHI,Philadelphia Flyers,laviope01c,0.46341463414634143,0,0,0,0
+AND,Anaheim Ducks,carlyra01c,0.45731707317073167,0,0,0,0
+CAL,Calgary Flames,suttebr02c,0.4512195121951219,0,0,0,0
+STL,St. Louis Blues,payneda01c,0.4512195121951219,0,0,0,0
+BOS,Boston Bruins,juliecl01c,0.44512195121951215,0,0,0,0
+OTT,Ottawa Senators,clousco01c,0.426829268292683,0,0,0,0
+COL,Colorado Avalanche,saccojo01c,0.4207317073170732,0,0,0,0
+BUF,Buffalo Sabres,ruffli01c,0.3902439024390244,0,0,0,0
+NAS,Nashville Predators,trotzba01c,0.3902439024390244,0,0,0,0
+LAK,Los Angeles Kings,murrate01c,0.38414634146341464,0,0,0,0
+PIT,Pittsburgh Penguins,bylsmda01c,0.38414634146341464,0,0,0,0
+DET,Detroit Red Wings,babcomi01c,0.3780487804878049,0,0,0,0
+VAN,Vancouver Canucks,vigneal01c,0.3719512195121951,0,0,0,0
+CHI,Chicago Blackhawks,quennjo01c,0.31707317073170727,0,0,0,0
+SJS,San Jose Sharks,mclelto01c,0.3109756097560976,0,0,0,0
+WAS,Washington Capitals,boudrbr01c,0.2621951219512195,0,0,0,0

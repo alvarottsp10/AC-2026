@@ -1,0 +1,31 @@
+confID,rank,tmID,name,divID,points
+EC,1,WAS,Washington Capitals,SE,112
+EC,2,BUF,Buffalo Sabres,NE,101
+EC,3,PIT,Pittsburgh Penguins,AT,98
+EC,4,NJD,New Jersey Devils,AT,94
+EC,5,BOS,Boston Bruins,NE,92
+EC,6,NYR,New York Rangers,AT,90
+EC,7,OTT,Ottawa Senators,NE,90
+EC,8,PHI,Philadelphia Flyers,AT,89
+EC,9,MTL,Montreal Canadiens,NE,88
+EC,10,CAR,Carolina Hurricanes,SE,85
+EC,11,FLO,Florida Panthers,SE,84
+EC,12,TBL,Tampa Bay Lightning,SE,84
+EC,13,ATL,Atlanta Thrashers,SE,83
+EC,14,NYI,New York Islanders,AT,77
+EC,15,TOR,Toronto Maple Leafs,NE,75
+WC,1,SJS,San Jose Sharks,PC,104
+WC,2,CHI,Chicago Blackhawks,CE,101
+WC,3,VAN,Vancouver Canucks,NW,100
+WC,4,DET,Detroit Red Wings,CE,100
+WC,5,LAK,Los Angeles Kings,PC,97
+WC,6,PHO,Phoenix Coyotes,PC,96
+WC,7,NAS,Nashville Predators,CE,93
+WC,8,CAL,Calgary Flames,NW,93
+WC,9,AND,Anaheim Ducks,PC,92
+WC,10,COL,Colorado Avalanche,NW,90
+WC,11,STL,St. Louis Blues,CE,90
+WC,12,MIN,Minnesota Wild,NW,86
+WC,13,DAL,Dallas Stars,PC,86
+WC,14,CBS,Columbus Blue Jackets,CE,85
+WC,15,EDM,Edmonton Oilers,NW,69

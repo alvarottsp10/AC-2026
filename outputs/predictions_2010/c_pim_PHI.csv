@@ -1,0 +1,29 @@
+playerID,name,pos,rookie,pim_1,predicted_PIM
+carcida01,Daniel Carcillo,L,0,207.0,199
+hartnsc01,Scott Hartnell,R,0,155.0,113
+shelljo01,Jody Shelley,L,0,115.0,96
+walkema01,Matt Walker,D,0,90.0,80
+prongch01,Chris Pronger,D,0,79.0,70
+odonnse01,Sean O'Donnell,D,0,70.0,62
+richami02,Mike Richards,C,0,79.0,60
+coburbr01,Braydon Coburn,D,0,54.0,58
+carteje01,Jeff Carter,C,0,38.0,49
+brierda01,Danny Briere,C,0,71.0,47
+meszaan01,Andrej Meszaros,D,0,50.0,44
+poweda01,Darroll Powe,C,0,54.0,43
+zherdni01,Nikolai Zherdev,R,0,39.0,43
+timonki01,Kimmo Timonen,D,0,50.0,38
+vanrija01,James Van Riemsdyk,L,0,30.0,30
+giroucl01,Claude Giroux,R,0,23.0,25
+carlema01,Matt Carle,D,0,16.0,23
+bartuos01,Oskars Bartulis,D,0,28.0,22
+bettsbl01,Blair Betts,C,0,14.0,18
+leinovi01,Ville Leino,L,0,10.0,12
+nodlan01,Andreas Nodl,R,0,0.0,9
+wellwer01,Eric Wellwood,L,1,,4
+rinalza01,Zac Rinaldo,C,1,,4
+holmsbe01,Ben Holmstrom,C,1,,2
+leighmi01,Michael Leighton,G,0,0.0,2
+bouchbr01,Brian Boucher,G,0,2.0,2
+gustaer01,Erik Gustafsson,D,1,,1
+bobrose01,Sergei Bobrovsky,G,1,,0
